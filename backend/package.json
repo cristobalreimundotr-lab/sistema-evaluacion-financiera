@@ -1,0 +1,13 @@
+{
+  "name": "evaluacion-financiera-backend",
+  "version": "1.0.0",
+  "description": "API Express + SQLite para Sistema de Evaluación Financiera Empresarial",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.3",
+    "sqlite3": "^5.1.7"
+  }
+}

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Evaluación Financiera Empresarial</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <!-- Módulo de autenticación visual: simula perfiles internos sin backend. -->
+    <section class="login-screen" id="loginScreen">
+        <form class="login-card" onsubmit="event.preventDefault(); iniciarSesion();">
+            <p class="tag">Acceso interno · Banca Empresas</p>
+            <h1>Ingreso al Sistema de Riesgo</h1>
+            <p class="subtitle">Selecciona un perfil operativo para aplicar permisos de evaluación, supervisión o gestión ejecutiva.</p>
+
+            <div class="input-group">
+                <label for="usuarioLogin">Usuario</label>
+                <input type="text" id="usuarioLogin" placeholder="Nombre de usuario" required>
+            </div>
+
+            <div class="input-group">
+                <label for="rolLogin">Rol</label>
+                <select id="rolLogin">
+                    <option value="Analista">Analista</option>
+                    <option value="Supervisor">Supervisor</option>
+                    <option value="Gerente">Gerente</option>
+                </select>
+            </div>
+
+            <button type="submit">Ingresar</button>
+        </form>
+    </section>
+
+    <main class="app-shell">
+
+        <section class="session-bar">
+            <div>
+                <span>Sesión activa</span>
+                <strong id="sessionInfo">Sin usuario</strong>
+            </div>
+            <button type="button" class="btn-secondary" onclick="cerrarSesion()">Cambiar usuario</button>
+        </section>
+
+        <section class="hero">
+            <div>
+                <p class="tag">Banca Empresas · Control de Gestión · Riesgo Crediticio</p>
+                <h1>Sistema de Evaluación Financiera Empresarial</h1>
+                <p class="subtitle">
+                    Motor interno para evaluar cartera empresa según solvencia, flujo de caja, endeudamiento,
+                    capacidad de pago y apetito de riesgo.
+                </p>
+            </div>
+
+            <div class="score-card">
+                <span>Score Financiero</span>
+                <strong id="score">0</strong>
+                <p id="estadoScore">Sin evaluar</p>
+            </div>
+        </section>
+
+        <!-- Módulo ejecutivo: KPIs visibles para rol Gerente. -->
+        <section class="kpi-grid" aria-label="Indicadores ejecutivos" data-permission="kpis">
+            <article class="kpi-card">
+                <span>Total empresas</span>
+                <strong id="kpiTotal">0</strong>
+                <p>Evaluaciones registradas</p>
+            </article>
+
+            <article class="kpi-card">
+                <span>Monto solicitado</span>
+                <strong id="kpiMonto">$0</strong>
+                <p>Cartera total evaluada</p>
+            </article>
+
+            <article class="kpi-card">
+                <span>Score promedio</span>
+                <strong id="kpiScore">0</strong>
+                <p>Promedio ponderado simple</p>
+            </article>
+
+            <article class="kpi-card">
+                <span>Aprobación</span>
+                <strong id="kpiAprobacion">0%</strong>
+                <p>Empresas aprobadas</p>
+            </article>
+
+            <article class="kpi-card risk-kpi">
+                <span>Alto riesgo</span>
+                <strong id="kpiAltoRiesgo">0</strong>
+                <p>Empresas rechazadas</p>
+            </article>
+        </section>
+
+        <!-- Módulo de evaluación: formulario operativo y resultado financiero. -->
+        <section class="workspace">
+
+            <form class="panel form-panel" onsubmit="event.preventDefault(); calcular();">
+
+                <div class="section-header">
+                    <div>
+                        <p class="eyebrow">Ingreso de antecedentes</p>
+                        <h2>Datos de la Empresa</h2>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="input-group">
+                        <label for="empresa">Nombre Empresa</label>
+                        <input type="text" id="empresa" placeholder="Constructora Andes SpA">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="rut">RUT Empresa</label>
+                        <input type="text" id="rut" placeholder="76.123.456-7">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="rubro">Rubro</label>
+                        <select id="rubro">
+                            <option>Servicios</option>
+                            <option>Construcción</option>
+                            <option>Comercio</option>
+                            <option>Industria</option>
+                            <option>Tecnología</option>
+                            <option>Transporte</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="analista">Analista responsable</label>
+                        <input type="text" id="analista" placeholder="María González">
+                    </div>
+
+                </div>
+
+                <div class="section-header compact">
+                    <div>
+                        <p class="eyebrow">Evaluación crediticia</p>
+                        <h2>Información Financiera</h2>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="input-group">
+                        <label for="ventas">Ventas Mensuales</label>
+                        <input type="text" id="ventas" placeholder="$50.000.000">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="costos">Costos Mensuales</label>
+                        <input type="text" id="costos" placeholder="$35.000.000">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="deuda">Deuda Actual</label>
+                        <input type="text" id="deuda" placeholder="$20.000.000">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="patrimonio">Patrimonio</label>
+                        <input type="text" id="patrimonio" placeholder="$80.000.000">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="flujo">Flujo de Caja Mensual</label>
+                        <input type="text" id="flujo" placeholder="$8.000.000">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="monto">Monto Solicitado</label>
+                        <input type="text" id="monto" placeholder="$30.000.000">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="plazo">Plazo Crédito (meses)</label>
+                        <input type="number" id="plazo" value="12" min="1">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="tasa">Tasa Mensual (%)</label>
+                        <input type="number" id="tasa" value="1.5" step="0.1" min="0">
+                    </div>
+
+                </div>
+
+                <div class="actions">
+                    <button type="submit" data-permission="evaluate">Evaluar Empresa</button>
+                    <button type="button" class="btn-secondary" onclick="guardarEvaluacion()" data-permission="save">Guardar Evaluación</button>
+                </div>
+
+            </form>
+
+            <aside class="panel results-panel">
+
+                <div class="section-header">
+                    <div>
+                        <p class="eyebrow">Resultado</p>
+                        <h2>Evaluación Actual</h2>
+                    </div>
+                </div>
+
+                <div class="result-list">
+                    <div class="result-item">
+                        <span>Utilidad Mensual</span>
+                        <strong id="utilidad">$0</strong>
+                    </div>
+
+                    <div class="result-item">
+                        <span>Margen Operacional</span>
+                        <strong id="margen">0%</strong>
+                    </div>
+
+                    <div class="result-item">
+                        <span>Endeudamiento</span>
+                        <strong id="endeudamiento">0%</strong>
+                    </div>
+
+                    <div class="result-item">
+                        <span>Cuota Estimada</span>
+                        <strong id="cuota">$0</strong>
+                    </div>
+
+                    <div class="result-item">
+                        <span>Capacidad de Pago</span>
+                        <strong id="capacidad">0%</strong>
+                    </div>
+                </div>
+
+                <div class="decision" id="decision">
+                    Ingresa los datos y evalúa la empresa.
+                </div>
+
+            </aside>
+
+        </section>
+
+        <!-- Módulo analítico: gráficos Chart.js alimentados desde dataService. -->
+        <section class="analytics-grid">
+            <div class="panel chart-panel">
+                <div class="section-header">
+                    <div>
+                        <p class="eyebrow">Distribución de riesgo</p>
+                        <h2>Estados de Evaluación</h2>
+                    </div>
+                </div>
+
+                <div class="chart-box">
+                    <canvas id="graficoEstado"></canvas>
+                </div>
+            </div>
+
+            <div class="panel chart-panel">
+                <div class="section-header">
+                    <div>
+                        <p class="eyebrow">Exposición por sector</p>
+                        <h2>Monto Solicitado por Rubro</h2>
+                    </div>
+                </div>
+
+                <div class="chart-box">
+                    <canvas id="graficoMontoRubro"></canvas>
+                </div>
+            </div>
+
+            <div class="panel chart-panel">
+                <div class="section-header">
+                    <div>
+                        <p class="eyebrow">Calidad de cartera</p>
+                        <h2>Score Promedio por Rubro</h2>
+                    </div>
+                </div>
+
+                <div class="chart-box">
+                    <canvas id="graficoScoreRubro"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Módulo de cartera: filtros, exportaciones y gestión de evaluaciones. -->
+        <section class="panel portfolio-panel">
+
+            <div class="history-toolbar">
+                <div>
+                    <p class="eyebrow">Cartera evaluada</p>
+                    <h2>Tabla Profesional de Cartera</h2>
+                </div>
+
+                <div class="filters-grid">
+                    <div class="search-group">
+                        <label for="buscadorRut">Buscar por RUT</label>
+                        <input type="search" id="buscadorRut" placeholder="Ej: 76.123.456-7">
+                    </div>
+
+                    <div class="search-group">
+                        <label for="filtroEstado">Estado</label>
+                        <select id="filtroEstado">
+                            <option value="">Todos</option>
+                            <option value="Aprobado">Aprobado</option>
+                            <option value="Revisar">Revisar</option>
+                            <option value="Rechazado">Rechazado</option>
+                        </select>
+                    </div>
+
+                    <div class="search-group">
+                        <label for="filtroRubro">Rubro</label>
+                        <select id="filtroRubro">
+                            <option value="">Todos</option>
+                            <option>Servicios</option>
+                            <option>Construcción</option>
+                            <option>Comercio</option>
+                            <option>Industria</option>
+                            <option>Tecnología</option>
+                            <option>Transporte</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="portfolio-actions">
+                <button type="button" class="btn-secondary" onclick="exportarCarteraCSV()" data-permission="exportCsv">Exportar cartera CSV</button>
+                <button type="button" class="btn-danger" onclick="limpiarCartera()" data-permission="clearPortfolio">Limpiar cartera</button>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ranking</th>
+                            <th>Empresa</th>
+                            <th>RUT</th>
+                            <th>Rubro</th>
+                            <th>Analista</th>
+                            <th>Monto</th>
+                            <th>Score</th>
+                            <th>Fecha</th>
+                            <th>Riesgo</th>
+                            <th>Revisión</th>
+                            <th>Estado</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaHistorial">
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- Módulo de auditoría: bitácora operativa persistida por dataService. -->
+        <section class="panel audit-panel">
+            <div class="section-header">
+                <div>
+                    <p class="eyebrow">Control interno</p>
+                    <h2>Bitácora de Cambios</h2>
+                </div>
+            </div>
+
+            <div class="table-wrap audit-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Usuario / Rol</th>
+                            <th>Acción realizada</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaBitacora">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Módulo modal: análisis financiero detallado y exportación a PDF. -->
+    <div class="modal-backdrop" id="modalAnalisis" aria-hidden="true">
+        <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+            <div class="modal-header">
+                <div>
+                    <p class="eyebrow">Análisis financiero</p>
+                    <h2 id="modalTitulo">Detalle de Evaluación</h2>
+                </div>
+                <button type="button" class="btn-icon" onclick="cerrarAnalisis()" aria-label="Cerrar análisis">×</button>
+            </div>
+
+            <div class="modal-body" id="modalContenido">
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="exportarInformePDF()" data-permission="exportPdf">Exportar informe PDF</button>
+            </div>
+        </section>
+    </div>
+
+    <script src="dataService.js"></script>
+    <script src="script.js"></script>
+
+</body>
+
+</html>
